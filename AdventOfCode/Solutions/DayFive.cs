@@ -24,16 +24,39 @@ public class DayFive
         System.Console.WriteLine(nums.Sum());
         return nums.Sum();
     }
+
+    // correct value = 38828852
     public static int Solution2(string input)
     {
         HashSet<Func<int, int>> funcs = MakeFuncs(input);
         int maxDigits = 4;
 
-        var s = Sequences2(funcs, maxDigits);
-        var nums = s.ToHashSet();
-        var sum = nums.Sum();
+        HashSet<int> visited = [];
+        Queue<int> queue = [];
+
+        queue.Enqueue(0);
+
+        while (queue.TryDequeue(out int value))
+        {
+            if (!visited.Add(value))
+            {
+                continue;
+            }
+
+            foreach (var f in funcs)
+            {
+                var result = f(value);
+                if (result.ToString().Length <= maxDigits)
+                {
+                    queue.Enqueue(result);
+                }
+            }
+        }
+
+        var sum = visited.Sum();
 
         System.Console.WriteLine(sum);
+
         return sum;
     }
 
@@ -60,38 +83,6 @@ public class DayFive
         }
 
         return Build();
-    }
-
-    static IEnumerable<int> Sequences2(HashSet<Func<int, int>> items, int maxDigits)
-    {
-        var start = 0;
-        HashSet<int> visited = [];
-        IEnumerable<int> Build(int value)
-        {
-            if (!visited.Add(value))
-            {
-                yield break;
-            }
-
-            foreach (var f in items)
-            {
-                var result = f(value);
-
-                if (result.ToString().Length <= maxDigits)
-                {
-                    yield return result;
-
-                    foreach (var j in Build(result))
-                    {
-                        yield return j;
-                    }
-                }
-
-            }
-
-        }
-
-        return Build(start);
     }
 
     public static HashSet<Func<int, int>> MakeFuncs(string input)
